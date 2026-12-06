@@ -24,17 +24,27 @@ psql -d lending -v ON_ERROR_STOP=1 -f sql/schema.sql
 ## Структура репозитория
 
 ```
-docs/analysis/data_map.md       описание предметной области, сущности, карта данных, классификация по 152-ФЗ
-docs/analysis/data_map.csv      карта данных (178 строк) для Excel, разделитель «;»
-docs/analysis/access_matrix.md  матрица доступа (заглушка)
-docs/diagrams/er_diagram.png    ER-диаграмма
-sql/schema.sql                  DDL: таблицы, ограничения, индексы
-sql/seed.sql                    тестовые данные (заглушка)
-sql/queries.sql                 аналитические запросы (заглушка)
-sql/triggers_functions.sql      функции и триггеры (заглушка)
-sql/roles.sql                   роли и права (заглушка)
-python/db_access.py             доступ из Python (заглушка)
-data/                           сюда кладём dataset.csv, в git не попадает
+/
+├── docs/
+│   ├── analysis/
+│   │   ├── data_map.md          # Описание предметной области и карта данных
+│   │   ├── data_map.csv         # карта данных (у тебя было — оставил)
+│   │   ├── access_matrix.md     # Матрица доступа и требования к защите
+│   │   └── data_flow.png        # Схема потоков данных
+│   └── diagrams/
+│       └── er_diagram.png       # ER-диаграмма
+├── sql/
+│   ├── schema.sql               # DDL-скрипт (таблицы, ограничения, индексы)
+│   ├── seed.sql                 # Тестовые данные
+│   ├── queries.sql              # Аналитические запросы
+│   ├── triggers_functions.sql   # Функции, процедуры, триггеры
+│   └── roles.sql                # DCL-скрипты (роли, GRANT/REVOKE)
+├── python/
+│   └── db_access.py             # Скрипт подключения и выгрузки данных
+├── data/                        # сюда кладём dataset.csv (в .gitignore)
+├── README.md                    # Описание проекта, результаты EXPLAIN ANALYZE
+├── report.pdf                   # Пояснительная записка
+└── .gitignore
 ```
 
 Нет в репозитории: `docs/analysis/data_flow.png` (схема потоков данных) и `report.pdf`.
