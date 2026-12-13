@@ -71,13 +71,26 @@ SELECT
     END AS income_band,
     COUNT(*)::bigint AS loan_count,
     ROUND(AVG(l.loan_amnt), 2) AS avg_loan_amount,
-    ROUND(AVG(COALESCE(r.out_prncp, l.loan_amnt)), 2) AS avg_outstanding_principal,
-    ROUND(AVG(l.int_rate), 2) AS avg_interest_rate
+    ROUND(AVG(r.out_prncp), 2) AS avg_outstanding_principal,
+    ROUND(AVG(l.int_rate), 2) AS avg_interest_rate,
+    b.state_code,
+    sg.grade,
+    a.application_type,
+    SUM(l.funded_amnt) AS funded_total,
+    SUM(l.int_rate * l.funded_amnt) AS rate_times_funded,
+    COUNT(*) FILTER (WHERE st.is_bad_outcome) AS bad_count,
+    COUNT(r.loan_id) AS repayment_count,
+    SUM(r.out_prncp) AS outstanding_total,
+    SUM(r.total_rec_prncp) AS principal_paid,
+    SUM(l.funded_amnt) FILTER (WHERE r.loan_id IS NOT NULL) AS observed_funded
 FROM lending.loan AS l
 JOIN lending.borrower AS b ON b.borrower_id = l.borrower_id
 JOIN lending.dict_purpose AS p ON p.purpose_id = l.purpose_id
+JOIN lending.dict_sub_grade AS sg ON sg.sub_grade = l.sub_grade
+JOIN lending.dict_application_type AS a ON a.application_type_id = l.application_type_id
+JOIN lending.dict_loan_status AS st ON st.loan_status_id = l.loan_status_id
 LEFT JOIN lending.loan_repayment AS r ON r.loan_id = l.loan_id
-GROUP BY 1, 2, 3, 4
+GROUP BY 1, 2, 3, 4, b.state_code, sg.grade, a.application_type
 HAVING COUNT(*) >= 20;
 
 GRANT SELECT ON lending.v_borrower_portfolio_anon
